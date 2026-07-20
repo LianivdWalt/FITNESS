@@ -6,7 +6,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { HorseSwitcher } from '@/components/ui/HorseSwitcher';
 import { SessionLogForm } from '@/components/session/SessionLogForm';
 import { getSuggestionForDate, daysBetween, todayIso, NATIONALS_START, NATIONALS_END } from '@/lib/trainingPlan';
-import { formatDate } from '@/lib/utils';
+import { formatDate, getErrorMessage } from '@/lib/utils';
 
 export const Today: React.FC = () => {
   const { data: horses = [], isLoading, isError, error } = useHorses();
@@ -29,7 +29,7 @@ export const Today: React.FC = () => {
   if (isError) {
     return (
       <div className="bg-red-900/60 border border-red-600 text-red-100 px-4 py-3 rounded-lg">
-        Couldn't load horses: {error instanceof Error ? error.message : 'Unknown error'}
+        Couldn't load horses: {getErrorMessage(error)}
       </div>
     );
   }

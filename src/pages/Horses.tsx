@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useHorses, useCreateHorse, useUpdateHorse, useDeleteHorse } from '@/hooks/useHorses';
 import { todayIso } from '@/lib/trainingPlan';
+import { getErrorMessage } from '@/lib/utils';
 import type { Horse, FitnessLevel } from '@/types';
 
 const inputClass =
@@ -146,7 +147,7 @@ export const Horses: React.FC = () => {
 
       {horsesError && (
         <div className="bg-red-900/60 border border-red-600 text-red-100 px-4 py-3 rounded-lg mb-4">
-          Couldn't load horses: {horsesErrorDetail instanceof Error ? horsesErrorDetail.message : 'Unknown error'}
+          Couldn't load horses: {getErrorMessage(horsesErrorDetail)}
         </div>
       )}
 
@@ -204,7 +205,7 @@ export const Horses: React.FC = () => {
         <HorseForm values={newHorse} onChange={setNewHorse} />
         {createHorse.isError && (
           <p className="text-sm text-red-300 mt-2">
-            {createHorse.error instanceof Error ? createHorse.error.message : 'Failed to add horse'}
+            {getErrorMessage(createHorse.error)}
           </p>
         )}
         <button
