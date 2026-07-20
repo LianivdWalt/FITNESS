@@ -96,7 +96,7 @@ const HorseForm: React.FC<{
 );
 
 export const Horses: React.FC = () => {
-  const { data: horses = [] } = useHorses();
+  const { data: horses = [], isError: horsesError, error: horsesErrorDetail } = useHorses();
   const createHorse = useCreateHorse();
   const updateHorse = useUpdateHorse();
   const deleteHorse = useDeleteHorse();
@@ -107,14 +107,18 @@ export const Horses: React.FC = () => {
 
   const handleCreate = async () => {
     if (!newHorse.name.trim()) return;
-    await createHorse.mutateAsync({
-      name: newHorse.name.trim(),
-      current_fitness_level: newHorse.current_fitness_level,
-      feed_kg_per_day: newHorse.feed_kg_per_day === '' ? null : Number(newHorse.feed_kg_per_day),
-      balancer_kg_per_day: newHorse.balancer_kg_per_day === '' ? null : Number(newHorse.balancer_kg_per_day),
-      program_start_date: newHorse.program_start_date,
-    });
-    setNewHorse(emptyForm());
+    try {
+      await createHorse.mutateAsync({
+        name: newHorse.name.trim(),
+        current_fitness_level: newHorse.current_fitness_level,
+        feed_kg_per_day: newHorse.feed_kg_per_day === '' ? null : Number(newHorse.feed_kg_per_day),
+        balancer_kg_per_day: newHorse.balancer_kg_per_day === '' ? null : Number(newHorse.balancer_kg_per_day),
+        program_start_date: newHorse.program_start_date,
+      });
+      setNewHorse(emptyForm());
+    } catch {
+      // surfaced via createHorse.isError below
+    }
   };
 
   const startEdit = (horse: Horse) => {
@@ -139,6 +143,12 @@ export const Horses: React.FC = () => {
   return (
     <div>
       <h1 className="text-2xl font-bold text-paddock-cream mb-4">Horses</h1>
+
+      {horsesError && (
+        <div className="bg-red-900/60 border border-red-600 text-red-100 px-4 py-3 rounded-lg mb-4">
+          Couldn't load horses: {horsesErrorDetail instanceof Error ? horsesErrorDetail.message : 'Unknown error'}
+        </div>
+      )}
 
       <div className="space-y-3 mb-6">
         {horses.map((horse) => (
@@ -192,6 +202,11 @@ export const Horses: React.FC = () => {
       <div className="bg-paddock-green/10 border border-paddock-green rounded-lg p-4">
         <p className="text-sm text-paddock-green-light mb-3">Add a horse</p>
         <HorseForm values={newHorse} onChange={setNewHorse} />
+        {createHorse.isError && (
+          <p className="text-sm text-red-300 mt-2">
+            {createHorse.error instanceof Error ? createHorse.error.message : 'Failed to add horse'}
+          </p>
+        )}
         <button
           onClick={handleCreate}
           disabled={createHorse.isPending || !newHorse.name.trim()}

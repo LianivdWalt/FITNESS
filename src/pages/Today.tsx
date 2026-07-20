@@ -9,7 +9,7 @@ import { getSuggestionForDate, daysBetween, todayIso, NATIONALS_START, NATIONALS
 import { formatDate } from '@/lib/utils';
 
 export const Today: React.FC = () => {
-  const { data: horses = [], isLoading } = useHorses();
+  const { data: horses = [], isLoading, isError, error } = useHorses();
   const { selectedHorseId, setSelectedHorseId } = useAppStore();
   const today = todayIso();
 
@@ -24,6 +24,14 @@ export const Today: React.FC = () => {
 
   if (isLoading) {
     return <p className="text-paddock-cream/70">Loading...</p>;
+  }
+
+  if (isError) {
+    return (
+      <div className="bg-red-900/60 border border-red-600 text-red-100 px-4 py-3 rounded-lg">
+        Couldn't load horses: {error instanceof Error ? error.message : 'Unknown error'}
+      </div>
+    );
   }
 
   if (horses.length === 0) {
